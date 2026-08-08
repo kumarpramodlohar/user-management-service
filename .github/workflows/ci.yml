@@ -96,7 +96,7 @@ jobs:
   # ---------------------------------------------------------------- #
 
   integration:
-    name: INtegration tests
+    name: Integration tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@4
