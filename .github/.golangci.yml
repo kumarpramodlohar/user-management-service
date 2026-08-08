@@ -1,0 +1,50 @@
+run:
+  timeout: 5m
+  tests: true
+linters:
+  enable:
+    - errcheck    # unchecked errors
+    - govet       # supicious constructs
+    - staticcheck # broad correctness/simplification checks
+    - unused      # unused code
+    - ineffassign # assignments never used
+    - gosimple    # simplification suggestions
+    - gosec       # security issues (hardcoded creds, weak crypto, etc.)
+    - bodyclose   # unclosed HTTP response bodies
+    - sqlclosecheck # unclosed sql.Rows / sql.Stmt
+    - noctx       # HTTP requests without context
+    - errorlint   # correct error wrapping / errors.Is\As usage
+    - revive      # style/lint rules
+    - misspell
+    - goconst     # repeated strings that should be constants
+    - unconvert   # unnecessary type conversions
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+  govet:
+    enable:
+      - shadow
+    revive:
+      rules:
+        - name: exported
+          disabled: true      # not enforcing doc comments on every export
+    gosec:
+      exclude:
+        - G101                # false positives on struct fields name *Token/*Secret
+  
+  issues:
+    exclude-rules:
+    # Test files: relax the noisiest rules
+      - path: _test\.go
+        linters:
+          - errcheck
+          - gosec
+          - goconst
+    # Generated mocks are not ours to lint
+      - path: internal/mocks/
+        linters:
+          - all
+    max-issues-per-linters: 0
+    max-same-issues: 0

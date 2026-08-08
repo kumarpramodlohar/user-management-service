@@ -1,0 +1,31 @@
+# Place at: .github/dependabot.yml
+# Keeps base images, Go modules, and Actions from silently going stale/EOL.
+
+version: 2
+
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels: [dependencies, go]
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Base images in build/Dockerfile — this is what would have caught
+  # the EOL golang:1.22 base before a scanner did.
+
+  - package-ecosystem: docker
+    directory: /build
+    schedule:
+      interval: weekly
+    labels: [dependencies, docker]
+
+# GitHub Actions versions used in .github/workflows/
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies, ci]
