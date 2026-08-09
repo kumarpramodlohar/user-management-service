@@ -1,0 +1,81 @@
+# Local development stack.
+#
+# STATUS: partial, built ahead of schedule (F10) to support local dev during
+# F2-F9. The `app` service is intentionally NOT defined yet — it builds from
+# cmd/server/main.go, which does not exist until F9 (Application Wiring).
+# Adding it here now would just fail on `docker compose build`.
+#
+# Run from the repo root: docker compose -f build/docker-compose.yml up -d
+# (or `make docker-up` once the Makefile target points here, which it already does)
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: um-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-user_management}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - um_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-user_management}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: um-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - um_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot migration runner. Does NOT run on a plain `docker compose up` —
+  # only via the "tools" profile, so it never blocks or races the app.
+  # Currently a no-op: db/migrations/ is empty until F3.
+  migrate:
+    image: migrate/migrate:v4.17.1
+    container_name: um-migrate
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../db/migrations:/migrations:ro
+    command:
+      - -path=/migrations
+      - -database=postgres://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@postgres:5432/${DB_NAME:-user_management}?sslmode=disable
+      - up
+
+  # ---------------------------------------------------------------- #
+  # app: intentionally omitted — added in F10 once cmd/server/main.go  #
+  # exists (F9). It will look roughly like:                           #
+  #                                                                    #
+  # app:
+  #   build:
+  #     context: ..
+  #     dockerfile: build/Dockerfile
+  #   env_file: ../.env
+  #   ports:
+  #     - "${HTTP_PORT:-8080}:8080"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  # ---------------------------------------------------------------- #
+
+volumes:
+  um_pgdata:
+  um_redisdata:
