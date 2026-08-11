@@ -48,7 +48,7 @@ type User struct {
 	Role			Role
 	IsActive		bool
 	CreatedAt		time.Time
-	UpdateAt		time.Time
+	UpdatedAt		time.Time
 }
 
 func (u *User) FullName() string {
@@ -73,18 +73,18 @@ type ListUsersParams struct {
 	Limit		int
 }
 
-type ListUserResult struct {
+type ListUsersResult struct {
 	Users		[]*User
 	Total		int
 }
 
 type UserRepository interface {
 	Create(ctx context.Context, u *User) error
-	GetById(ctx context.Context, id uuid.UUID) (*User, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*User, error)
 	GetByEmail(ctx context.Context, email string) (*User, error)
 	Update(ctx context.Context, u *User) error
-	SoftDelete(ctx context.Context, id uuid.UUID)
-	List(ctx context.Context, params ListUsersParams) (*ListUserResult, error)
+	SoftDelete(ctx context.Context, id uuid.UUID) error
+	List(ctx context.Context, params ListUsersParams) (*ListUsersResult, error)
 }
 
 type RegisterUserInput struct {
@@ -111,7 +111,7 @@ type UserService interface {
 	Register(ctx context.Context, input RegisterUserInput) (*User, error)
 	// GetByID returns a single user. Returns ErrUserNotFound if none
 	// matches.
-	GetById(ctx context.Context, id uuid.UUID) (*User, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*User, error)
 	// GetByEmail returns a single user by email. Returns ErrUserNotFound if
 	// none matches.
 	GetByEmail(ctx context.Context, email string) (*User, error)
@@ -123,7 +123,7 @@ type UserService interface {
 	// ErrInvalidCredentials if OldPassword does not match.
 	ChangePassword(ctx context.Context, id uuid.UUID, input ChangePasswordInput) error
 	// List returns a page of users.
-	List(ctx context.Context, params ListUsersParams) (*ListUserResult, error)
+	List(ctx context.Context, params ListUsersParams) (*ListUsersResult, error)
 	// Delete deactivates a user's account. Returns ErrUserNotFound if the
 	// user does not exist.
 	Delete(ctx context.Context, id uuid.UUID) error

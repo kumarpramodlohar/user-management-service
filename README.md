@@ -28,7 +28,7 @@ Actively being built, feature by feature, in the open. Current state:
 |---|---|---|
 | F1 | Foundation & Configuration | ✅ Done |
 | F2 | Domain Layer (Entities & Ports) | ✅ Done |
-| F3 | PostgreSQL Persistence | ⏳ Planned |
+| F3 | PostgreSQL Persistence | ✅ Done |
 | F4 | Redis Caching & Token Store | ⏳ Planned |
 | F5 | JWT Token Utilities | ⏳ Planned |
 | F6 | Business Logic Services | ⏳ Planned |
@@ -115,7 +115,7 @@ make docker-up
 make test
 ```
 
-`cmd/server` doesn't exist yet (that's F9), so there's no `make run` target that does anything meaningful yet — what you can build and test today is `internal/config`, `internal/domain`, `pkg/logger`, and `pkg/validator`.
+`cmd/server` doesn't exist yet (that's F9), so there's no `make run` target that does anything meaningful yet — what you can build and test today is `internal/config`, `internal/domain`, `internal/repository/postgres`, `pkg/logger`, and `pkg/validator`. Apply migrations against the running Postgres container with `docker compose -f build/docker-compose.yml --profile tools run --rm migrate`.
 
 ## Common commands
 

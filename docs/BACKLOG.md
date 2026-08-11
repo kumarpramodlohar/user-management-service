@@ -30,32 +30,32 @@ ID scheme: `F#` feature, `F#.S#` story, `F#.S#.T#` task. Order roughly matches b
 
 **F2.S1** — As the system, I need a `User` entity and its ports defined so all other layers can depend on stable interfaces.
 *AC: `domain` package compiles with zero external imports besides stdlib/uuid.*
-- [ ] F2.S1.T1 — `domain/user.go`: `User` struct, `UserRepository` interface, `UserService` interface
-- [ ] F2.S1.T2 — `domain/errors.go`: sentinel errors (`ErrUserNotFound`, `ErrEmailTaken`, `ErrInvalidCredentials`, `ErrInactiveUser`)
+- [x] F2.S1.T1 — `domain/user.go`: `User` struct, `UserRepository` interface, `UserService` interface
+- [x] F2.S1.T2 — `domain/errors.go`: sentinel errors (`ErrUserNotFound`, `ErrEmailTaken`, `ErrInvalidCredentials`, `ErrInactiveUser`)
 
 **F2.S2** — As the system, I need a `RefreshToken` entity and auth ports so token lifecycle is decoupled from Redis specifics.
-- [ ] F2.S2.T1 — `domain/token.go`: `RefreshToken` struct, `TokenRepository` interface
-- [ ] F2.S2.T2 — `AuthService` interface (`Login`, `Refresh`, `Logout`)
+- [x] F2.S2.T1 — `domain/token.go`: `RefreshToken` struct, `TokenRepository` interface
+- [x] F2.S2.T2 — `AuthService` interface (`Login`, `Refresh`, `Logout`)
 
 ---
 
 ## F3 — PostgreSQL Persistence
 
 **F3.S1** — As the system, I need a users table so accounts can be persisted durably.
-- [ ] F3.S1.T1 — `000001_create_users_table.up/down.sql` (id, email unique idx, password_hash, first/last name, is_active, role, timestamps)
-- [ ] F3.S1.T2 — `db/seeds/seed_admin_user.sql`
+- [x] F3.S1.T1 — `000001_create_users_table.up/down.sql` (id, email unique idx, password_hash, first/last name, is_active, role, timestamps)
+- [x] F3.S1.T2 — `db/seeds/seed_admin_user.sql`
 
 **F3.S2** — As the system, I need a refresh_tokens table as an audit/fallback record alongside Redis.
-- [ ] F3.S2.T1 — `000002_create_refresh_tokens_table.up/down.sql`
+- [x] F3.S2.T1 — `000002_create_refresh_tokens_table.up/down.sql`
 
 **F3.S3** — As a developer, I want a managed connection pool so the service handles load without exhausting DB connections.
-- [ ] F3.S3.T1 — `repository/postgres/db.go`: pgx pool, max open/idle from config, ping-based health check
+- [x] F3.S3.T1 — `repository/postgres/db.go`: pgx pool, max open/idle from config, ping-based health check
 
 **F3.S4** — As the system, I need a `UserRepository` implementation so use cases can persist/query users without knowing SQL.
 *AC: `user_repository_test.go` passes against `sqlmock` with no live DB.*
-- [ ] F3.S4.T1 — `repository/postgres/models.go`: db-tagged struct + `toDomain()`/`fromDomain()`
-- [ ] F3.S4.T2 — `repository/postgres/user_repository.go`: `Create`, `GetByID`, `GetByEmail`, `Update`, `SoftDelete`, `List` (paginated)
-- [ ] F3.S4.T3 — `user_repository_test.go` (sqlmock: happy path + not-found + duplicate-email constraint)
+- [x] F3.S4.T1 — `repository/postgres/models.go`: db-tagged struct + `toDomain()`/`fromDomain()`
+- [x] F3.S4.T2 — `repository/postgres/user_repository.go`: `Create`, `GetByID`, `GetByEmail`, `Update`, `SoftDelete`, `List` (paginated)
+- [x] F3.S4.T3 — `user_repository_test.go` (sqlmock: happy path + not-found + duplicate-email constraint)
 
 ---
 
