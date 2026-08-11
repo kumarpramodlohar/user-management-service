@@ -229,6 +229,30 @@ Format per entry: **Decision** → **Why** → **Alternatives considered but not
 
 ---
 
+## ADR-018: Redis client library — `redis/go-redis/v9`
+
+**Decision:** `github.com/redis/go-redis/v9`, wrapped in `internal/repository/redis.Client`.
+
+**Why:** The de facto standard Go Redis client — actively maintained (now under the official Redis org, having absorbed the original community project), full command coverage including the pipelining used in `TokenStore.Save`, native `context.Context` support throughout, and a `Nil` sentinel error that maps cleanly onto `domain.ErrUserNotFound`/`domain.ErrTokenNotFound` the same way `sql.ErrNoRows` does for Postgres.
+
+**Alternatives considered:**
+1. **`gomodule/redigo`** — the older, longer-established Go Redis client, still widely used in existing codebases. Not chosen for new code: its API predates `context.Context` (timeouts are handled via connection-level deadlines rather than per-call contexts), and command calls are stringly-typed (`conn.Do("SET", key, val)`) rather than method calls with compile-time-checked signatures. `go-redis` catches a mistyped command at compile time; `redigo` catches it at runtime.
+2. **Direct RESP protocol implementation** — write a minimal Redis client by hand, since this service only actually uses `GET`/`SET`/`DEL`/`SADD`/`SMEMBERS`/`SREM`/`EXPIRE`/`TTL` and a pipeline. Rejected as needless reinvention: `go-redis` correctly handles the parts a hand-rolled client would get wrong first — connection pooling, pipelining edge cases, RESP2/RESP3 protocol negotiation, reconnection — for a service where Redis is infrastructure, not the product being built.
+
+---
+
+## ADR-019: Redis test double — `miniredis`, not a live container
+
+**Decision:** `github.com/alicebob/miniredis/v2`, an in-process fake Redis server, for `cached_user_repository_test.go` and `token_store_test.go`. `go-sqlmock` (ADR referenced under F3) plays the same role for Postgres.
+
+**Why:** These are unit tests of *this package's logic* — cache-key construction, invalidation-on-write, TTL handling, the reverse-index bookkeeping in `TokenStore` — not tests of Redis itself. `miniredis` implements the real RESP protocol in-process, so `go-redis` talks to it exactly as it would a real server (including `SADD`/`TTL`/pipelining semantics), but a test suite run needs no Docker daemon, no network, and finishes in milliseconds rather than however long container startup takes. `miniredis.RunT(t)` also ties the fake server's lifecycle to the test via `t.Cleanup`, so there's no server to forget to tear down.
+
+**Alternatives considered:**
+1. **A real Redis container via `testcontainers-go`** — genuinely the *more* correct choice for catching version-specific Redis behavior a fake might not replicate exactly. This is why `docs/BACKLOG.md`'s F12 (Testing, Mocks & Quality Gates) already scopes a separate `test/integration` suite using `testcontainers-go` for true end-to-end coverage — the two are complementary, not competing: fast in-process fakes for unit-level logic here, real containers for integration-level confidence later. Using only containers for every test would make the everyday `make test` loop slow enough to change how people actually run it.
+2. **Hand-rolled in-memory fake behind a narrower interface** (e.g., a `map[string]string` with a bespoke `Get`/`Set`) — avoids the `miniredis` dependency entirely. Rejected because `TokenStore` specifically depends on Redis-native behaviors (`SADD`/`SMEMBERS` as a set, `TTL` returning actual remaining expiry, `Expire` resetting it) that a bespoke map-based fake would have to reimplement piece by piece, arriving at a worse, less-trustworthy version of exactly what `miniredis` already is.
+
+---
+
 ## How to use this in an interview
 
 For each decision, the strongest answer format is: "I chose X because [constraint/goal]. I considered Y and Z; I'd revisit toward Y if [condition changes, e.g. scale, team size, compliance requirement]." That shows the choice was reasoned against trade-offs, not just "what I already knew."

@@ -62,16 +62,16 @@ ID scheme: `F#` feature, `F#.S#` story, `F#.S#.T#` task. Order roughly matches b
 ## F4 — Redis Caching & Token Store
 
 **F4.S1** — As a developer, I want a Redis client with health checks so cache/token failures are observable, not silent.
-- [ ] F4.S1.T1 — Redis client setup (in `cached_user_repository.go` or shared `client.go`), ping-based health check
+- [x] F4.S1.T1 — Redis client setup (in `cached_user_repository.go` or shared `client.go`), ping-based health check
 
 **F4.S2** — As the system, I want user reads cached transparently so the service layer stays storage-agnostic.
 *AC: `service.UserService` has no Redis import; caching lives entirely behind `domain.UserRepository`.*
-- [ ] F4.S2.T1 — `repository/redis/cached_user_repository.go`: decorator around `postgres.UserRepository`, implements `domain.UserRepository` (read-through `GetByID`/`GetByEmail`, invalidate on `Update`/`SoftDelete`)
-- [ ] F4.S2.T2 — `cached_user_repository_test.go` (miniredis: cache hit, cache miss falls through, invalidation on write)
+- [x] F4.S2.T1 — `repository/redis/cached_user_repository.go`: decorator around `postgres.UserRepository`, implements `domain.UserRepository` (read-through `GetByID`/`GetByEmail`, invalidate on `Update`/`SoftDelete`)
+- [x] F4.S2.T2 — `cached_user_repository_test.go` (miniredis: cache hit, cache miss falls through, invalidation on write)
 
 **F4.S3** — As the system, I need refresh tokens stored server-side so logout can actually revoke access.
-- [ ] F4.S3.T1 — `repository/redis/token_store.go`: `Save`, `Get`, `Revoke`, implements `domain.TokenRepository`, TTL matches token expiry
-- [ ] F4.S3.T2 — `token_store_test.go` (miniredis: save/get/revoke/expired)
+- [x] F4.S3.T1 — `repository/redis/token_store.go`: `Save`, `Get`, `Revoke`, implements `domain.TokenRepository`, TTL matches token expiry
+- [x] F4.S3.T2 — `token_store_test.go` (miniredis: save/get/revoke/expired)
 
 ---
 
