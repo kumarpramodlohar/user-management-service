@@ -3,7 +3,7 @@
 # =================================================================== #
 # Stage 1 — build                                                     #
 # =================================================================== #
-FROM golang:1.26-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 # git is needed if any dependency is fetched via VCS; ca-certificates
 # is copied into the final image for outbound TLS.
