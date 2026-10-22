@@ -145,7 +145,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
 
       - name: Build image (local, not pushed yet)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./build/Dockerfile
@@ -186,7 +186,7 @@ jobs:
 
       - name: Push image
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./build/Dockerfile
